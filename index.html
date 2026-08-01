@@ -1,1 +1,349 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <title>Transport - Porositë</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f8;
+      color: #1f2937;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: #cbd5e1;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 13px;
+      margin: 7px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 16px;
+      background: white;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+      background: #111827;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .order {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .order strong {
+      font-size: 17px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .paid {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .unpaid {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .empty {
+      text-align: center;
+      color: #6b7280;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>🚚 TRANSPORT</h1>
+  <p>Paneli i porosive</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>➕ Shto porosi</h2>
+
+    <input id="klienti" type="text" placeholder="Emri i klientit">
+
+    <input id="telefoni" type="tel" placeholder="Telefoni">
+
+    <input id="qyteti" type="text" placeholder="Qyteti">
+
+    <input id="adresa" type="text" placeholder="Adresa">
+
+    <input id="cmimi" type="number" placeholder="Çmimi">
+
+    <select id="paguar">
+      <option value="false">Pa paguar</option>
+      <option value="true">Paguar</option>
+    </select>
+
+    <button onclick="shtoPorosi()">
+      Ruaj porosinë
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>📋 Porositë</h2>
+
+    <div id="lista">
+      <div class="empty">
+        Duke ngarkuar...
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+  const SUPABASE_URL =
+    "https://lcmsmthihrbfaucxzjja.supabase.co";
+
+  const SUPABASE_KEY =
+    sb_publishable_zlFBjqD2DYkAOY9aguOELQ__CCNafNy
+
+
+  async function shtoPorosi() {
+
+    const porosi = {
+
+      klienti:
+        document.getElementById("klienti").value,
+
+      telefoni:
+        document.getElementById("telefoni").value,
+
+      qyteti:
+        document.getElementById("qyteti").value,
+
+      adresa:
+        document.getElementById("adresa").value,
+
+      cmimi:
+        Number(document.getElementById("cmimi").value),
+
+      paguar:
+        document.getElementById("paguar").value === "true"
+    };
+
+
+    if (!porosi.klienti || !porosi.telefoni) {
+
+      alert("Plotëso emrin dhe telefonin.");
+
+      return;
+    }
+
+
+    const response = await fetch(
+
+      `${SUPABASE_URL}/rest/v1/porosite`,
+
+      {
+
+        method: "POST",
+
+        headers: {
+
+          "apikey": SUPABASE_KEY,
+
+          "Authorization":
+            `Bearer ${SUPABASE_KEY}`,
+
+          "Content-Type":
+            "application/json",
+
+          "Prefer":
+            "return=minimal"
+        },
+
+        body:
+          JSON.stringify(porosi)
+      }
+    );
+
+
+    if (!response.ok) {
+
+      alert("Nuk u ruajt porosia.");
+
+      return;
+    }
+
+
+    alert("Porosia u ruajt me sukses!");
+
+
+    document.getElementById("klienti").value = "";
+
+    document.getElementById("telefoni").value = "";
+
+    document.getElementById("qyteti").value = "";
+
+    document.getElementById("adresa").value = "";
+
+    document.getElementById("cmimi").value = "";
+
+
+    ngarkoPorosite();
+  }
+
+
+  async function ngarkoPorosite() {
+
+    const response = await fetch(
+
+      `${SUPABASE_URL}/rest/v1/porosite?select=*&order=id.desc`,
+
+      {
+
+        headers: {
+
+          "apikey": SUPABASE_KEY,
+
+          "Authorization":
+            `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+
+
+    if (!response.ok) {
+
+      document.getElementById("lista").innerHTML =
+        '<div class="empty">Nuk mund të ngarkohen porositë.</div>';
+
+      return;
+    }
+
+
+    const porosite =
+      await response.json();
+
+
+    if (porosite.length === 0) {
+
+      document.getElementById("lista").innerHTML =
+        '<div class="empty">Nuk ka porosi ende.</div>';
+
+      return;
+    }
+
+
+    document.getElementById("lista").innerHTML =
+
+      porosite.map(p => `
+
+        <div class="order">
+
+          <strong>
+            ${p.klienti || ""}
+          </strong>
+
+          <br>
+
+          📞 ${p.telefoni || ""}
+
+          <br>
+
+          📍 ${p.qyteti || ""},
+          ${p.adresa || ""}
+
+          <br>
+
+          💰 ${p.cmimi || 0} lek
+
+          <br>
+
+          <span class="status ${
+            p.paguar ? "paid" : "unpaid"
+          }">
+
+            ${
+              p.paguar
+                ? "✓ Paguar"
+                : "Pa paguar"
+            }
+
+          </span>
+
+        </div>
+
+      `).join("");
+  }
+
+
+  ngarkoPorosite();
+
+</script>
+
+</body>
+</html>
