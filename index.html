@@ -1,121 +1,104 @@
 <!DOCTYPE html>
 <html lang="sq">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚚 Transport - Porositë</title>
 
-  <title>Transport - Porositë</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
 
-    body {
-      margin: 0;
-      background: #f4f6f8;
-      color: #1f2937;
-    }
+body {
+  margin: 0;
+  background: #f4f5f7;
+  color: #222;
+}
 
-    header {
-      background: #111827;
-      color: white;
-      padding: 22px 18px;
-      text-align: center;
-    }
+header {
+  background: #111827;
+  color: white;
+  padding: 25px 15px;
+  text-align: center;
+}
 
-    header h1 {
-      margin: 0;
-      font-size: 25px;
-    }
+header h1 {
+  margin: 0;
+}
 
-    header p {
-      margin: 6px 0 0;
-      color: #cbd5e1;
-    }
+.container {
+  max-width: 700px;
+  margin: 20px auto;
+  padding: 15px;
+}
 
-    .container {
-      max-width: 700px;
-      margin: auto;
-      padding: 18px;
-    }
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
 
-    .card {
-      background: white;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-    }
+h2 {
+  margin-top: 0;
+}
 
-    h2 {
-      margin-top: 0;
-      font-size: 20px;
-    }
+input, select, button {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
 
-    input,
-    select {
-      width: 100%;
-      padding: 13px;
-      margin: 7px 0;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      font-size: 16px;
-      background: white;
-    }
+button {
+  background: #111827;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 10px;
-      background: #111827;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-    }
+button:hover {
+  opacity: .9;
+}
 
-    button:active {
-      transform: scale(0.98);
-    }
+.order {
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin-top: 12px;
+  border-radius: 10px;
+}
 
-    .order {
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 12px;
-    }
+.order img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-top: 10px;
+}
 
-    .order strong {
-      font-size: 17px;
-    }
+.success {
+  color: green;
+  font-weight: bold;
+}
 
-    .status {
-      display: inline-block;
-      padding: 5px 9px;
-      border-radius: 20px;
-      font-size: 13px;
-      margin-top: 8px;
-    }
+.error {
+  color: red;
+  font-weight: bold;
+}
 
-    .paid {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .unpaid {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .empty {
-      text-align: center;
-      color: #6b7280;
-      padding: 20px 0;
-    }
-  </style>
+.small {
+  color: #666;
+  font-size: 14px;
+}
+</style>
 </head>
 
 <body>
@@ -128,7 +111,7 @@
 <div class="container">
 
   <div class="card">
-    <h2>➕ Shto porosi</h2>
+    <h2>➕ Shto porosi të re</h2>
 
     <input id="klienti" type="text" placeholder="Emri i klientit">
 
@@ -145,18 +128,33 @@
       <option value="true">Paguar</option>
     </select>
 
+    <label>
+      📸 Foto e porosisë
+    </label>
+
+    <input
+      id="foto"
+      type="file"
+      accept="image/*"
+      capture="environment"
+    >
+
     <button onclick="shtoPorosi()">
-      Ruaj porosinë
+      💾 Ruaj porosinë
     </button>
+
+    <div id="mesazh"></div>
   </div>
 
   <div class="card">
-    <h2>📋 Porositë</h2>
+    <h2>📦 Porositë</h2>
 
-    <div id="lista">
-      <div class="empty">
-        Duke ngarkuar...
-      </div>
+    <button onclick="ngarkoPorosite()">
+      🔄 Rifresko porositë
+    </button>
+
+    <div id="porosite">
+      Po ngarkohen...
     </div>
   </div>
 
@@ -164,184 +162,232 @@
 
 <script>
 
-  const SUPABASE_URL =
-    "https://lcmsmthihrbfaucxzjja.supabase.co";
+const SUPABASE_URL =
+  "https://lcmsmthihrbfaucxzjja.supabase.co";
 
-  const SUPABASE_KEY =
-    sb_publishable_zlFBjqD2DYkAOY9aguOELQ__CCNafNy
+const SUPABASE_KEY =
+  "sb_publishable_zlFBjqD2DYkAOY9aguOELQ__CCNafNy";
 
-
-  async function shtoPorosi() {
-
-    const porosi = {
-
-      klienti:
-        document.getElementById("klienti").value,
-
-      telefoni:
-        document.getElementById("telefoni").value,
-
-      qyteti:
-        document.getElementById("qyteti").value,
-
-      adresa:
-        document.getElementById("adresa").value,
-
-      cmimi:
-        Number(document.getElementById("cmimi").value),
-
-      paguar:
-        document.getElementById("paguar").value === "true"
-    };
+const supabaseClient =
+  supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
 
-    if (!porosi.klienti || !porosi.telefoni) {
+async function shtoPorosi() {
 
-      alert("Plotëso emrin dhe telefonin.");
+  const mesazh = document.getElementById("mesazh");
 
-      return;
-    }
+  const klienti =
+    document.getElementById("klienti").value.trim();
 
+  const telefoni =
+    document.getElementById("telefoni").value.trim();
 
-    const response = await fetch(
+  const qyteti =
+    document.getElementById("qyteti").value.trim();
 
-      `${SUPABASE_URL}/rest/v1/porosite`,
+  const adresa =
+    document.getElementById("adresa").value.trim();
 
-      {
+  const cmimi =
+    document.getElementById("cmimi").value;
 
-        method: "POST",
+  const paguar =
+    document.getElementById("paguar").value === "true";
 
-        headers: {
+  const fotoInput =
+    document.getElementById("foto");
 
-          "apikey": SUPABASE_KEY,
+  if (!klienti || !adresa || !cmimi) {
+    mesazh.innerHTML =
+      '<p class="error">Plotëso klientin, adresën dhe çmimin.</p>';
+    return;
+  }
 
-          "Authorization":
-            `Bearer ${SUPABASE_KEY}`,
+  try {
 
-          "Content-Type":
-            "application/json",
+    mesazh.innerHTML = "Po ruhet porosia...";
 
-          "Prefer":
-            "return=minimal"
-        },
+    let foto_url = null;
 
-        body:
-          JSON.stringify(porosi)
+    /*
+      NGARKO FOTO
+    */
+
+    if (fotoInput.files.length > 0) {
+
+      const file = fotoInput.files[0];
+
+      const extension =
+        file.name.split(".").pop();
+
+      const fileName =
+        Date.now() +
+        "-" +
+        Math.random().toString(36).substring(2) +
+        "." +
+        extension;
+
+      const filePath =
+        "porosite/" + fileName;
+
+      const { error: uploadError } =
+        await supabaseClient
+          .storage
+          .from("porosite-foto")
+          .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false
+          });
+
+      if (uploadError) {
+        throw uploadError;
       }
-    );
 
+      const { data: publicData } =
+        supabaseClient
+          .storage
+          .from("porosite-foto")
+          .getPublicUrl(filePath);
 
-    if (!response.ok) {
-
-      alert("Nuk u ruajt porosia.");
-
-      return;
+      foto_url =
+        publicData.publicUrl;
     }
 
+    /*
+      RUAJ POROSINË
+    */
 
-    alert("Porosia u ruajt me sukses!");
+    const { error } =
+      await supabaseClient
+        .from("porosite")
+        .insert([{
+          klienti: klienti,
+          telefoni: telefoni,
+          qyteti: qyteti,
+          adresa: adresa,
+          cmimi: Number(cmimi),
+          paguar: paguar,
+          foto_url: foto_url
+        }]);
 
+    if (error) {
+      throw error;
+    }
+
+    mesazh.innerHTML =
+      '<p class="success">✅ Porosia u ruajt me sukses!</p>';
 
     document.getElementById("klienti").value = "";
-
     document.getElementById("telefoni").value = "";
-
     document.getElementById("qyteti").value = "";
-
     document.getElementById("adresa").value = "";
-
     document.getElementById("cmimi").value = "";
-
+    document.getElementById("paguar").value = "false";
+    document.getElementById("foto").value = "";
 
     ngarkoPorosite();
+
+  } catch (error) {
+
+    console.error(error);
+
+    mesazh.innerHTML =
+      '<p class="error">❌ Gabim: ' +
+      error.message +
+      '</p>';
+  }
+}
+
+
+async function ngarkoPorosite() {
+
+  const container =
+    document.getElementById("porosite");
+
+  container.innerHTML =
+    "Po ngarkohen porositë...";
+
+  const { data, error } =
+    await supabaseClient
+      .from("porosite")
+      .select("*")
+      .order("id", { ascending: false });
+
+  if (error) {
+
+    container.innerHTML =
+      '<p class="error">❌ ' +
+      error.message +
+      '</p>';
+
+    return;
   }
 
+  if (!data || data.length === 0) {
 
-  async function ngarkoPorosite() {
+    container.innerHTML =
+      "<p>Nuk ka ende porosi.</p>";
 
-    const response = await fetch(
+    return;
+  }
 
-      `${SUPABASE_URL}/rest/v1/porosite?select=*&order=id.desc`,
+  container.innerHTML = "";
 
-      {
+  data.forEach(porosi => {
 
-        headers: {
+    const div =
+      document.createElement("div");
 
-          "apikey": SUPABASE_KEY,
+    div.className = "order";
 
-          "Authorization":
-            `Bearer ${SUPABASE_KEY}`
-        }
+    div.innerHTML = `
+
+      <strong>👤 ${escapeHtml(porosi.klienti || "")}</strong>
+
+      <p>📞 ${escapeHtml(porosi.telefoni || "")}</p>
+
+      <p>🏙️ ${escapeHtml(porosi.qyteti || "")}</p>
+
+      <p>📍 ${escapeHtml(porosi.adresa || "")}</p>
+
+      <p>💰 ${porosi.cmimi ?? 0} lek</p>
+
+      <p>
+        💳
+        ${porosi.paguar ? "Paguar ✅" : "Pa paguar ❌"}
+      </p>
+
+      ${
+        porosi.foto_url
+        ?
+        `<img src="${porosi.foto_url}" alt="Foto e porosisë">`
+        :
+        `<p class="small">📷 Pa foto</p>`
       }
-    );
+
+    `;
+
+    container.appendChild(div);
+
+  });
+}
 
 
-    if (!response.ok) {
+function escapeHtml(text) {
 
-      document.getElementById("lista").innerHTML =
-        '<div class="empty">Nuk mund të ngarkohen porositë.</div>';
-
-      return;
-    }
-
-
-    const porosite =
-      await response.json();
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
 
 
-    if (porosite.length === 0) {
-
-      document.getElementById("lista").innerHTML =
-        '<div class="empty">Nuk ka porosi ende.</div>';
-
-      return;
-    }
-
-
-    document.getElementById("lista").innerHTML =
-
-      porosite.map(p => `
-
-        <div class="order">
-
-          <strong>
-            ${p.klienti || ""}
-          </strong>
-
-          <br>
-
-          📞 ${p.telefoni || ""}
-
-          <br>
-
-          📍 ${p.qyteti || ""},
-          ${p.adresa || ""}
-
-          <br>
-
-          💰 ${p.cmimi || 0} lek
-
-          <br>
-
-          <span class="status ${
-            p.paguar ? "paid" : "unpaid"
-          }">
-
-            ${
-              p.paguar
-                ? "✓ Paguar"
-                : "Pa paguar"
-            }
-
-          </span>
-
-        </div>
-
-      `).join("");
-  }
-
-
-  ngarkoPorosite();
+ngarkoPorosite();
 
 </script>
 
